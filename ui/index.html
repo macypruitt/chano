@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chano 1</title>
+<link rel="stylesheet" href="panel.css">
+<script>window.__CHANO1_NATIVE__ = typeof window.__JUCE__ !== "undefined" && typeof window.__JUCE__.postMessage !== "undefined";</script>
+</head>
+<body>
+<div id="panel">
+  <svg class="paint" width="1060" height="520" aria-hidden="true">
+    <filter id="c1-hammer" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"></feTurbulence><feDiffuseLighting lighting-color="#ffffff" surfaceScale="1.6"><feDistantLight azimuth="225" elevation="58"></feDistantLight></feDiffuseLighting></filter>
+    <filter id="c1-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="3" stitchTiles="stitch"></feTurbulence><feColorMatrix type="saturate" values="0"></feColorMatrix></filter>
+    <rect width="1060" height="520" filter="url(#c1-hammer)" style="mix-blend-mode: soft-light; opacity: .16"></rect>
+    <rect width="1060" height="520" filter="url(#c1-grain)" style="mix-blend-mode: soft-light; opacity: .1"></rect>
+  </svg>
+  <i class="screw" style="left:6px;top:6px;--r:35deg"></i><i class="screw" style="right:6px;top:6px;--r:-20deg"></i>
+  <i class="screw" style="left:6px;bottom:6px;--r:70deg"></i><i class="screw" style="right:6px;bottom:6px;--r:10deg"></i>
+
+  <div class="content">
+    <header>
+      <div class="model"><h1>CHANO 1</h1><span>CHANNEL STRIP</span></div>
+      <span class="path">FILTER · EQ  ▸  COMPRESSOR  ▸  SATURATION  ▸  TAPE LIMITER</span>
+      <div class="power"><i id="power"></i><span>POWER</span></div>
+      <button type="button" id="bypass" aria-pressed="false">BYPASS</button>
+    </header>
+    <main>
+      <section id="rows"></section>
+      <aside>
+        <div class="meter-src"><span>METER</span><div id="meterButtons"></div></div>
+        <div class="meter-row">
+          <div class="bezel"><div class="face">
+            <svg viewBox="0 0 136 136" aria-hidden="true">
+              <path d="M22.97 94 A52 52 0 1 1 113.03 94" stroke="#1b1d1b" stroke-width="7" fill="none" stroke-dasharray="1.2 6.58"></path>
+              <path id="redZone" d="M119.7 62.6 A52 52 0 0 1 113.03 94" stroke="#b3261c" stroke-width="7" fill="none"></path>
+              <text id="legend" x="68" y="44" text-anchor="middle" class="lg">OUTPUT</text>
+              <text id="unit" x="68" y="56" text-anchor="middle" class="un">dBFS</text>
+              <text id="scaleL" x="20" y="110" text-anchor="middle" class="sc">−20</text>
+              <text id="scaleR" x="116" y="110" text-anchor="middle" class="sc red">0</text>
+            </svg>
+            <div id="needle"></div><div class="pivot"></div>
+            <span id="readout">−∞</span>
+            <div class="glass"></div>
+          </div></div>
+          <div class="lamps">
+            <div class="lamp-row"><div class="lamp" id="lampTape"><i></i></div><div><b>TAPE</b><small>soft clip</small></div></div>
+            <div class="lamp-row"><button type="button" class="lamp red" id="lampClip" aria-label="Clip indicator, click to reset"><i></i></button><div><b>CLIP</b><small>over ceiling</small></div></div>
+          </div>
+        </div>
+        <div class="bay">
+          <div class="bay-head"><span>TAPE LIMITER</span><small id="shaved">0.0 dB shaved</small></div>
+          <div class="screen">
+            <svg viewBox="0 0 236 66" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 16.5H236M0 33H236M0 49.5H236M59 0V66M118 0V66M177 0V66" stroke="#173a22" stroke-width="1"></path>
+              <path id="ceilLine" d="M8 13H228" stroke="#b3261c" stroke-width="1" stroke-dasharray="4 3"></path>
+              <path id="curve" d="" stroke="#7dff9a" stroke-width="2.2" fill="none"></path>
+              <circle id="dot" cx="8" cy="58" r="3.5" fill="#ffcf3a"></circle>
+            </svg>
+            <div class="scan"></div>
+            <span class="in">IN →</span><span class="ceil">CEILING</span>
+          </div>
+          <div id="bay"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+</div>
+<script type="module" src="panel.js"></script>
+</body>
+</html>
