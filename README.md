@@ -2,6 +2,15 @@
 
 The plugin is **chano 1** by **Xena Labs**. The working title was PG-18.
 
+## Download
+
+Early test builds, not yet code-signed:
+
+- **[Download for macOS](https://github.com/macypruitt/chano/releases/latest/download/chano-1-macos.pkg)** (VST3 + AU, Apple Silicon and Intel). Right-click the file and choose Open to get past the unsigned-installer warning.
+- **[Download for Windows](https://github.com/macypruitt/chano/releases/latest/download/chano-1-windows-setup.exe)** (VST3, 64-bit). SmartScreen will warn: choose More info, then Run anyway. The Windows build has not been tested in a DAW yet.
+
+All versions: [Releases](https://github.com/macypruitt/chano/releases).
+
 VST3 / AU channel strip: Low/High Cut → EQ → Compressor → Saturation → Tape Limiter.
 Design docs are in `docs/` (`PLAN.md`, `UI.md`, `RESEARCH.md`).
 
@@ -46,7 +55,7 @@ g++ -std=c++20 -O2 -I. tests/dsp_tests.cpp -o dsp_tests && ./dsp_tests
 - **Windows:** x64 VST3 in a setup `.exe` (Inno Setup script: `installer/windows.iss`).
 
 Download them from the run's Artifacts. Pushing a tag such as `v0.1.0` also publishes them as a
-GitHub release. Neither installer is code-signed yet, so both systems warn on first run.
+GitHub release, which is what the download links above point at. Neither installer is code-signed yet, so both systems warn on first run.
 
 Building on Windows yourself needs the WebView2 SDK: `nuget install Microsoft.Web.WebView2 -Version
 1.0.3485.44 -OutputDirectory nuget`, then pass `-DJUCE_WEBVIEW2_PACKAGE_LOCATION=<path>\nuget` to CMake.
