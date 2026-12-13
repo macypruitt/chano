@@ -1,0 +1,107 @@
+name: Build
+
+# Tests run on every push. The full plugin builds and installers run only when
+# asked for (Actions tab > Build > Run workflow) or when a version tag such as
+# v0.1.0 is pushed; a tag also publishes the installers as a GitHub release.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  WEBVIEW2_VERSION: 1.0.3485.44
+
+jobs:
+  tests:
+    name: DSP tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run
+        run: |
+          g++ -std=c++20 -O2 -Wall -Wextra -I. tests/dsp_tests.cpp -o dsp_tests
+          ./dsp_tests
+
+  macos:
+    name: macOS (universal)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    needs: tests
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: echo "VERSION=$(sed -n 's/^project(Chano1 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_ENV"
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCHANO1_COPY_AFTER_BUILD=OFF
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+      - name: Check architectures
+        run: lipo -info "build/Chano1_artefacts/Release/VST3/chano 1.vst3/Contents/MacOS/chano 1"
+      - name: Package installer
+        run: |
+          mkdir -p stage/VST3 stage/Components dist
+          cp -R "build/Chano1_artefacts/Release/VST3/chano 1.vst3" stage/VST3/
+          cp -R "build/Chano1_artefacts/Release/AU/chano 1.component" stage/Components/
+          pkgbuild --root stage --identifier com.xenalabs.chano1 --version "$VERSION" \
+                   --install-location "/Library/Audio/Plug-Ins" "dist/chano-1-$VERSION-macos.pkg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chano-1-macos
+          path: dist/*.pkg
+          if-no-files-found: error
+
+  windows:
+    name: Windows (x64)
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        shell: bash
+        run: echo "VERSION=$(sed -n 's/^project(Chano1 VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)" >> "$GITHUB_ENV"
+      - name: WebView2 SDK
+        shell: pwsh
+        run: nuget install Microsoft.Web.WebView2 -Version $env:WEBVIEW2_VERSION -OutputDirectory "$env:GITHUB_WORKSPACE\nuget"
+      - name: Configure
+        shell: pwsh
+        run: cmake -B build -A x64 -DCHANO1_COPY_AFTER_BUILD=OFF "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$env:GITHUB_WORKSPACE\nuget"
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Package installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\windows.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chano-1-windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "chano 1 $GITHUB_REF_NAME" --generate-notes

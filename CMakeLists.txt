@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(CHANO1_BUILD_PLUGIN "Build the JUCE plugin (downloads JUCE)" ON)
+option(CHANO1_COPY_AFTER_BUILD "Install the built plugin into the system plugin folders" ON)
 
 # Framework-free DSP core (header-only).
 add_library(chano1_dsp INTERFACE)
@@ -43,10 +44,11 @@ if(CHANO1_BUILD_PLUGIN)
         NEEDS_MIDI_INPUT FALSE
         NEEDS_MIDI_OUTPUT FALSE
         NEEDS_WEB_BROWSER TRUE
+        NEEDS_WEBVIEW2 TRUE            # Windows: link the WebView2 loader statically
         NEEDS_CURL FALSE
         VST3_CATEGORIES Fx Dynamics EQ
         AU_MAIN_TYPE kAudioUnitType_Effect
-        COPY_PLUGIN_AFTER_BUILD TRUE)
+        COPY_PLUGIN_AFTER_BUILD ${CHANO1_COPY_AFTER_BUILD})
 
     # The panel UI (plain HTML/CSS/JS, no build step) plus JUCE's webview-interop library.
     juce_add_binary_data(Chano1Assets
@@ -65,6 +67,7 @@ if(CHANO1_BUILD_PLUGIN)
 
     target_compile_definitions(Chano1 PUBLIC
         JUCE_WEB_BROWSER=1
+        JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1
         JUCE_USE_CURL=0
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_DISPLAY_SPLASH_SCREEN=0)

@@ -37,6 +37,20 @@ g++ -std=c++20 -O2 -I. tests/dsp_tests.cpp -o dsp_tests && ./dsp_tests
 - `ui/`: the panel (plain HTML/CSS/JS, embedded into the plugin at build time).
 - `tests/`: dependency-free DSP tests.
 
+## Installers (GitHub Actions)
+
+`.github/workflows/build.yml` runs the DSP tests on every push. The full builds run only on demand
+(Actions tab → Build → Run workflow) or when a version tag is pushed:
+
+- **macOS:** universal (Apple Silicon + Intel) VST3 and AU in a `.pkg`.
+- **Windows:** x64 VST3 in a setup `.exe` (Inno Setup script: `installer/windows.iss`).
+
+Download them from the run's Artifacts. Pushing a tag such as `v0.1.0` also publishes them as a
+GitHub release. Neither installer is code-signed yet, so both systems warn on first run.
+
+Building on Windows yourself needs the WebView2 SDK: `nuget install Microsoft.Web.WebView2 -Version
+1.0.3485.44 -OutputDirectory nuget`, then pass `-DJUCE_WEBVIEW2_PACKAGE_LOCATION=<path>\nuget` to CMake.
+
 ## Status
 
 See "Implementation status" at the end of `docs/PLAN.md`. In short: the DSP core is written and
