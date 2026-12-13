@@ -2,7 +2,8 @@ name: Build
 
 # Tests run on every push. The full plugin builds and installers run only when
 # asked for (Actions tab > Build > Run workflow) or when a version tag such as
-# v0.1.0 is pushed; a tag also publishes the installers as a GitHub release.
+# v0.1.0 is pushed. A pushed tag, or a tag typed into the "release" box when
+# running by hand, also publishes the installers as a GitHub release.
 # Installer file names carry no version so the README's "latest" links keep working.
 on:
   push:
@@ -10,6 +11,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish as a release with this tag (e.g. v0.1.0). Leave empty to only build."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -94,7 +100,7 @@ jobs:
 
   release:
     name: Publish release
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || inputs.release != ''
     needs: [macos, windows]
     runs-on: ubuntu-latest
     steps:
@@ -105,6 +111,7 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release || github.ref_name }}
         run: |
           cat > notes.md <<'NOTES'
           Early test build.
@@ -112,4 +119,4 @@ jobs:
           - **macOS:** `chano-1-macos.pkg` installs the VST3 and AU (Apple Silicon and Intel). It is not signed, so right-click the file and choose Open.
           - **Windows:** `chano-1-windows-setup.exe` installs the VST3. It is not signed, so Windows SmartScreen will warn: choose More info, then Run anyway. The Windows build has not been tested in a DAW yet.
           NOTES
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "chano 1 $GITHUB_REF_NAME (early test build)" --notes-file notes.md --generate-notes
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "chano 1 $TAG (early test build)" --notes-file notes.md --generate-notes

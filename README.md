@@ -54,8 +54,9 @@ g++ -std=c++20 -O2 -I. tests/dsp_tests.cpp -o dsp_tests && ./dsp_tests
 - **macOS:** universal (Apple Silicon + Intel) VST3 and AU in a `.pkg`.
 - **Windows:** x64 VST3 in a setup `.exe` (Inno Setup script: `installer/windows.iss`).
 
-Download them from the run's Artifacts. Pushing a tag such as `v0.1.0` also publishes them as a
-GitHub release, which is what the download links above point at. Neither installer is code-signed yet, so both systems warn on first run.
+Download them from the run's Artifacts. To publish a release (which is what the download
+links above point at), type a tag such as `v0.1.1` into the "release" box when running the workflow,
+or push that tag. Neither installer is code-signed yet, so both systems warn on first run.
 
 Building on Windows yourself needs the WebView2 SDK: `nuget install Microsoft.Web.WebView2 -Version
 1.0.3485.44 -OutputDirectory nuget`, then pass `-DJUCE_WEBVIEW2_PACKAGE_LOCATION=<path>\nuget` to CMake.
